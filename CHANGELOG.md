@@ -4,6 +4,12 @@ All notable changes to `qalainau/filament-warp-input` are documented here.
 
 ## [Unreleased]
 
+## [1.5.5] - 2026-11-30
+
+### Fixed
+
+- **Number, money, discount and duration fields could not be saved on Filament 5.12.1.** Filament 5.12.1 adds a "must be a string" rule to every text input that is not `numeric()`. `NumberInput`, `MoneyInput`, `DiscountInput` and `DurationInput` read what you type themselves (separators, full-width digits, "1.5k", "1:30") and keep a real number, so saving failed with "The … field must be a string." These fields no longer get that rule, on any Filament version. Nothing changes in your code; if you add `->string()` yourself, it is kept.
+
 ## [1.5.4] - 2026-11-28
 
 ### Fixed

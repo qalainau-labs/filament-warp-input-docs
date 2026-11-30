@@ -4,6 +4,12 @@ All notable changes to `qalainau/filament-warp-input` are documented here.
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-11-30
+
+### Added
+
+- `FormAssist::afterSmartPaste()` runs after all field update hooks and receives the pasted values by absolute state path, so apps can keep a price from the text over a product’s default price.
+
 ## [1.5.6] - 2026-11-30
 
 ### Fixed

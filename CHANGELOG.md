@@ -4,6 +4,12 @@ All notable changes to `qalainau/filament-warp-input` are documented here.
 
 ## [Unreleased]
 
+## [1.5.6] - 2026-11-30
+
+### Fixed
+
+- **Smart Paste left the first line of a repeater above the pasted lines when that line only held default values.** A repeater with `defaultItems(1)` and fields with `default()` (quantity 1, a unit, a tax rate) starts with one line that you haven't touched. Smart Paste only reused lines where every field was blank, so it kept that line and added the AI line below it, and saving then stopped on the empty required fields of the first line. Lines where every field is blank or still holds its `default()` value are now filled first. Lines you typed into or changed are kept as before.
+
 ## [1.5.5] - 2026-11-30
 
 ### Fixed

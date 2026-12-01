@@ -4,6 +4,12 @@ All notable changes to `qalainau/filament-warp-input` are documented here.
 
 ## [Unreleased]
 
+## [1.7.0] - 2026-12-01
+
+### Added
+
+- CSP nonce support: when the app gives responses a nonce with `Vite::useCspNonce()` (a Content Security Policy without `'unsafe-inline'`), the plugin adds it to the small inline script it adds to panel pages and the script that keeps what people type before a field's JavaScript arrives. Without a nonce the HTML is unchanged.
+
 ## [1.6.0] - 2026-11-30
 
 ### Added

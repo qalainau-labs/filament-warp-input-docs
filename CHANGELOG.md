@@ -2,7 +2,17 @@
 
 All notable changes to `qalainau/filament-warp-input` are documented here.
 
-## [Unreleased]
+## [1.8.0] - 2026-12-03
+
+All the additions below are off by default: a field, column or entry without the new method looks and behaves exactly as before.
+
+### Added
+
+- `MoneyColumn` and `MoneyEntry`: `accounting()` shows negative amounts in brackets (`($1,200.00)`), `compact()` shortens large amounts (`$1.2M`, `￥123.5万` on a Japanese screen, full amount on hover), and `inWords()` writes the amount in words for cheques and receipts (`One thousand two hundred thirty-four dollars and 50/100`, `金壱千弐百参拾四円也`). The helper `Money::inWords()` does the same outside a table.
+- `NumberInput`, `MoneyInput` and `DiscountInput`: `acceptsExpressions()` works out a sum typed in the field (`12*3+5` becomes `41` when the person leaves the field; the server works it out again before saving). Only numbers, `+ - * /`, brackets and a leading `=`; no `eval`.
+- `NumberInput::baseUnit()` saves the number in one unit whatever unit was chosen (`->unit(['kg', 'g', 'lb'])->baseUnit('g', ['kg' => 1000, 'lb' => 453.592])` saves 5 lb as 2267.96) and shows it in the saved unit again when the record is opened.
+- `ScanInput::gs1()` splits a GS1-128 or GS1 DataMatrix code into fields: `->gs1(['01' => 'gtin', '17' => 'expires_on', '10' => 'lot'])` fills the GTIN, the expiry date (`2025-12-31`) and the lot from one scan or a code typed by a handheld scanner. The helper `Gs1::parse()` reads such a code anywhere.
+- `EmailInput`, `PhoneInput` and `UrlInput`: `multiple()` takes several values in one field as chips. Pasted lists (`a@x.com, b@y.com`) are split, each value is checked and tidied like the single field, and the field saves an array (cast the attribute to `array`). `multiple(max: 5)` limits the count.
 
 ## [1.7.0] - 2026-12-01
 

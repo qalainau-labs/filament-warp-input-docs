@@ -482,6 +482,39 @@ UrlEntry::make('website')
 
 Only `http` and `https` addresses become links; anything else (`javascript:…`) is shown as text.
 
+## Several addresses or numbers in one field (`multiple()`)
+
+A CC list, the people to notify, a contact's several phone numbers: with `multiple()`, `EmailInput`, `PhoneInput` and `UrlInput` take several values in one field. Each value becomes a small chip with a × button, and each one is checked and tidied like the single field.
+
+```php
+EmailInput::make('cc')->multiple()            // saved as ['a@example.com', 'b@example.com']
+EmailInput::make('notify')->multiple(max: 5)->rejectDisposable()
+PhoneInput::make('phones')->multiple()        // each number saved as E.164
+UrlInput::make('links')->multiple()->stripTracking()
+```
+
+| Method | Arguments | What it does |
+|---|---|---|
+| `multiple()` | `bool\|Closure $condition = true`, `int\|Closure\|null $max = null` | Turns the field into a list of values. `max` limits how many can be added. |
+
+- **Typing:** a value becomes a chip on Enter, `,`, `;`, Tab (only when something is typed) or when the person leaves the field. Email addresses and web addresses also split on spaces; phone numbers do not, because they contain spaces.
+- **Pasting:** `a@x.com, b@y.com`, one per line or tab-separated values from a spreadsheet are split into chips at once. From `Name <a@x.com>` only the address is kept.
+- **Checks:** duplicates are dropped (email addresses ignore upper and lower case). A value in the wrong form shows as a red chip with a message under the field. An email address with a typing mistake gets the same suggestion as the single field (*"Did you mean b@gmail.com?"*); clicking it fixes the chip.
+- **Keys:** Backspace in the empty typing box takes the last chip back into the box. Text still being typed when the form is saved is saved too.
+- **Saving:** an array of values, tidied like the single field (`Email::normalize()`, E.164 for phone numbers or your `storeAs()`, `https://` added to web addresses), without empty values and duplicates; `[]` when empty. Cast the attribute to `array` (or `json`/`collection`) on the model and use a JSON or text column:
+
+  ```php
+  protected function casts(): array
+  {
+      return ['cc' => 'array'];
+  }
+  ```
+
+- **Existing data:** a saved string (a column that held one address, or `a@x.com, b@y.com`) is split into chips when the record is opened, and saved back as an array.
+- **Validation:** the rules of the single field apply to each value: `email`, `rejectDisposable()`, `PhoneInput`'s `types()` and `onlyCountries()`, `UrlInput`'s `domains()` and `social()`. The message names the value (*"617-555: Enter a phone number that can be called."*). `required()` needs at least one value; `max` adds a `max:N` rule.
+- **Not with `multiple()`:** `warnDuplicates()`, `warnDisposable()`, `PhoneInput`'s country select and type badge and `UrlInput`'s open button are for one value and are left out (no error is thrown). Phone numbers without a country code are read with `defaultCountry()`.
+- Off by default: without `multiple()`, the fields are single fields exactly as before.
+
 ## Duplicate warnings
 
 `EmailInput`, `UrlInput` and `PhoneInput` can warn when another record already has the same value. When the user leaves the field, a notice appears under it:
@@ -1009,6 +1042,44 @@ NumberInput::make('bags')->packSize(10, PackSizeRounding::Warn)   // only a warn
 
 Saved values are numbers: an `int` for whole numbers and a `float` otherwise.
 
+### Typing a sum in the field (`acceptsExpressions()`)
+
+People who work in spreadsheets type `12*3+5` and expect `41`. With `acceptsExpressions()`, the field works it out when the person leaves it, and shows the sum under the field (*"12*3+5 = 41"*). It works on `NumberInput`, `MoneyInput` and `DiscountInput` (amounts). Off by default: without it, `12*3` is unreadable as before.
+
+```php
+NumberInput::make('quantity')->acceptsExpressions()
+MoneyInput::make('price')->currency('USD')->acceptsExpressions()   // 10/3 → $3.33 (rounded to the currency)
+```
+
+- Allowed: numbers, `+ - * /` (also `× ÷` and full-width `＋ － ＊ ／`), brackets and a leading minus. A leading `=` is allowed (`=12*3+5`). Each number is read as usual, so `1,200 × 3`, `1.5k*2`, `3万+5000` and German `1.234,5*2` all work.
+- Nothing else: no field names and no functions (use [`calculate()`](#calculated-fields) for that). Up to 200 characters and 32 levels of brackets. Division by zero and broken sums are unreadable, as before.
+- `(5)` alone still means −5, the accounting way of writing a negative number. A leading `-5` is just a negative number.
+- The server works the sum out again before validation and saving, with the same rules, so a sum typed and saved without leaving the field is saved correctly. `minValue()`, `maxValue()`, `decimals()`, `packSize()` and the currency's decimals apply to the result. The text is never passed to `eval`.
+- Fields with `calculate()` are read-only and ignore this setting.
+
+### Saving in one unit whatever unit was typed (`baseUnit()`)
+
+With `unit(['kg', 'g', 'lb'])`, the number is saved as typed and the chosen unit goes to its own column, so a column of weights can mix kilograms and pounds. `baseUnit()` converts before saving, so totals and sorting work on one unit:
+
+```php
+NumberInput::make('weight')
+    ->unit(['kg', 'g', 'lb'])
+    ->baseUnit('g', ['kg' => 1000, 'lb' => 453.592])   // how many grams one unit is
+    ->decimals(2)
+```
+
+| Method | Arguments | What it does |
+|---|---|---|
+| `baseUnit()` | `string\|Closure\|null $unit`, `array\|Closure $factors = []` | `$unit` is the unit saved in the database. `$factors` maps every other unit of `unit()` to how many base units it is (the base unit itself is `1`). |
+
+- Typing `5` with `lb` chosen saves `2267.96` in `weight` and `lb` in `weight_unit`. Opening the record again shows `5` and `lb`.
+- Switching the unit does not convert the number on the screen: the number means "this many of the chosen unit".
+- If the unit column is empty or holds an unknown unit, the saved number is shown in the first unit of `unit()`.
+- With a single unit (`->unit('kg')->baseUnit('g', ['kg' => 1000])`), the field shows kilograms and saves grams; no unit column is saved, as before.
+- Every unit of `unit()` needs a factor, otherwise rendering the field throws an `InvalidArgumentException` naming the unit.
+- Not applied to fields with `calculate()` or with your own `dehydrateStateUsing()`. Formulas of other fields (`calculate('weight * 2')`) see the number on the screen, not the base-unit value.
+- Off by default: without `baseUnit()`, the number is saved as typed, as before.
+
 **What `$get()` returns.** `$get()`, `$state` in closures (including `afterStateUpdated`) and the field's `getState()` return an `int` for whole numbers and a `float` otherwise, with `decimals()` rounding applied. `packSize()` applies on blur or saving. Empty values return `null`; unreadable text stays unchanged for `numeric` validation. The raw Livewire property and JS still hold the screen text, like Filament's numeric fields. `$set()`, `default()` and model values accept numbers, plain decimals and formatted screen text.
 
 ## Durations
@@ -1160,6 +1231,39 @@ RatingEntry::make('rating')
 `MoneyColumn` and `MoneyEntry` show each amount with the digits and symbol of its own currency (`$1,234.50`, `1.234,50 €` on a German screen, `¥1,235`), right-aligned with tabular digits in tables. `currency()`, `currencyColumn()` (a column of the row; dot notation for relationships) and `storedAsMinorUnits()` work as on the field.
 
 `RatingColumn` and `RatingEntry` draw stars (half stars too), hearts, `8 out of 10` for numbers, or a face. Use `maxRating(10)` and `style()` — Filament's columns already have a `max()` for relationship aggregates, so the column method has a different name.
+
+### Accounting brackets, short amounts and amounts in words
+
+Three display options for `MoneyColumn` and `MoneyEntry`. All are off by default: a column without them looks exactly as before. They change only what is shown — sorting, `MoneySum` and the stored value stay the same.
+
+```php
+MoneyColumn::make('balance')->accounting()   // -1200 → ($1,200.00), the way accountants write a negative amount
+MoneyColumn::make('revenue')->compact()      // 1234567 → $1.2M (ja: ￥123.5万, de: 1,2 Mio. €)
+MoneyEntry::make('total')->inWords()         // 1234.50 USD → One thousand two hundred thirty-four dollars and 50/100
+
+MoneyEntry::make('total')->inWords(locale: 'ja')   // 1234 JPY → 金壱千弐百参拾四円也
+```
+
+| Method | Arguments | What it does |
+|---|---|---|
+| `accounting()` | `bool\|Closure $condition = true` | Wraps negative amounts, symbol included, in brackets: `($1,200.00)`, `(1.200,00 €)`. Zero and positive amounts are unchanged. |
+| `compact()` | `bool\|Closure $condition = true` | Shortens amounts of 1,000 and more to one decimal: `$12.3K`, `$1.2M`, `$2B`. Japanese, Chinese and Korean screens count in ten-thousands (`123.5万`, `1.2億`, `1.2억`). The full amount is in the cell's `title`, so it shows when the pointer rests on it. Works with `accounting()`: `($1.2M)`. |
+| `inWords()` | `bool\|Closure $condition = true`, `string\|Closure\|null $locale = null` | Writes the amount in words, as on cheques, receipts and contracts. English and most languages use ICU's spell-out with `and 50/100` for the cents (always written, `and 00/100` too; `/1000` for three-decimal currencies, nothing for yen). Japanese uses the formal numerals required on receipts (`金壱千弐百参拾四円也`; negative amounts get `△` in front). Simplified Chinese uses the financial capitals (`壹仟贰佰叁拾肆元伍角整`). `locale` defaults to the screen's language. Wins over `compact()` and `accounting()`. |
+
+The same words are available outside a table, for a PDF or an email:
+
+```php
+use Qalainau\FilamentWarpInput\Support\Money;
+
+Money::inWords('1234.50', 'USD', 'en')   // 'One thousand two hundred thirty-four dollars and 50/100'
+Money::inWords('1234', 'JPY', 'ja')      // '金壱千弐百参拾四円也'
+Money::inWords('abc', 'USD')             // null — not a number
+```
+
+Notes:
+
+- The short units and the word order are translations (`money.compact`, `money.in_words`, `money.in_words_whole`, `money.in_words_negative`), so you can [publish the translations](#installation) and change them, for example to `k` instead of `K`.
+- `inWords()` needs PHP's `intl` extension, which the plugin already requires. Very large amounts (19 digits and more) lose precision in languages that use ICU's spell-out.
 
 ### Totals per currency and per tax rate
 
@@ -2211,6 +2315,43 @@ Repeater::make('items')
 ```
 
 Outside a repeater, `continuous: true` keeps the window open and puts each new code in the field, with a list of the codes read.
+
+### Splitting GS1 labels into fields (`gs1()`)
+
+Boxes of food, medicine and pallets carry GS1-128 barcodes or GS1 DataMatrix codes that hold several values at once: the product's GTIN, a best-before date, a lot number, a weight. `gs1()` reads such a code and puts each value in its own field, so one scan fills three fields.
+
+```php
+ScanInput::make('label')->gs1([
+    '01' => 'gtin',          // GTIN
+    '17' => 'expires_on',    // expiry date, saved as 2025-12-31
+    '10' => 'lot',           // lot number
+    '21' => 'serial',
+    '3103' => 'net_weight',  // net weight in kg with 3 decimals: 001250 → 1.250
+]),
+TextInput::make('gtin'),
+DatePicker::make('expires_on'),
+TextInput::make('lot'),
+```
+
+| Method | Arguments | What it does |
+|---|---|---|
+| `gs1()` | `array\|Closure\|null $map = null` | Maps GS1 application identifiers (`'01'`, `'17'`, `'10'`, `'3103'` …) to the names of other fields, written the way `$set()` takes them (fields beside this one; `../` for fields outside). An empty map or `null` turns it off. |
+
+- It works for codes read with the camera, and for codes typed or sent by a handheld scanner when Enter is pressed or the field is left. Enter does not submit the form when the field holds a GS1 code; any other Enter behaves as before.
+- Readable forms: with brackets (`(01)04912345678904(17)251231(10)ABC`), with the symbology prefix (`]C1`, `]d2`, `]Q3`, `]e0`) and the GS separator between variable-length values (also `<GS>` or `|` from scanners that cannot send GS), and a bare string starting with `01` and 16 digits. A plain EAN/JAN (`4912345678904`) is not a GS1 string and goes into the field as before.
+- Values: dates (`11`–`17`) become `Y-m-d` (`00` as the day means the last day of the month; the century follows the GS1 rule). Measures (`31nn`–`36nn`) get their decimal point from the last digit. Other values are kept as read.
+- A GTIN (`01`, `02`) with a wrong check digit is not filled in: its field is emptied, so a GTIN from the previous box does not stay, and a warning appears under the field. The other values are still filled in.
+- The scan field itself keeps the whole code in the bracket form, unless the map points one of the values at it.
+- Only the fields in the map are written to, and nothing happens if the field is disabled or read-only. The code is read on the server only (`Support\Gs1::parse()`), at most 512 characters.
+- In a repeater with `scan(continuous: true)`, the values go into the fields of the same row as the scanned code.
+- Off by default: without `gs1()`, the whole code goes into the field as one value, as before.
+
+```php
+use Qalainau\FilamentWarpInput\Support\Gs1;
+
+Gs1::parse('(01)04912345678904(17)251231(10)ABC')   // ['01' => '04912345678904', '17' => '2025-12-31', '10' => 'ABC']
+Gs1::parse('4912345678904')                        // null — not a GS1 string
+```
 
 ### Add scanning to your own fields
 

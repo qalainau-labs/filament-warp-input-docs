@@ -2,6 +2,15 @@
 
 All notable changes to `qalainau/filament-warp-input` are documented here.
 
+## [Unreleased]
+
+## [1.9.0] - 2026-12-05
+
+### Added
+
+- `php artisan warp:doctor` checks the installed Warp plugins in one go without changing anything: versions, the Filament and Livewire minimums, assets that were not published with `php artisan filament:assets`, migrations that have not run, saved rows without a tenant, and the queue. `php artisan about` shows a short "Warp" section. With several Warp plugins installed there is still one command and one section.
+- Smooth scrolling stops when the device asks for reduced motion, and focus rings and selected states stay visible with Windows high contrast (forced colors) and the increase contrast setting: they are drawn with lines instead of colors and shadows only. Nothing changes for other users.
+
 ## [1.8.0] - 2026-12-03
 
 All the additions below are off by default: a field, column or entry without the new method looks and behaves exactly as before.

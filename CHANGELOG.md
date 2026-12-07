@@ -4,6 +4,19 @@ All notable changes to `qalainau/filament-warp-input` are documented here.
 
 ## [Unreleased]
 
+## [1.10.0] - 2026-12-07
+
+### Added
+
+- `php artisan warp:doctor --database=<connection>` checks the migrations and the rows without a tenant on that database connection instead of the default one, for apps that keep the Warp tables on another connection.
+
+### Fixed
+
+- Text fields with a character limit kept their red “too long” outline only until the next redraw: saving another field, running an action or any other update of the form removed it, and it came back only when you typed again. The outline now stays as long as the text is too long.
+- German, French, Spanish, Italian and Brazilian Portuguese: messages with a number no longer read wrongly when the number is 1 (for example “1 Personen” instead of one person). The number now comes after the word, as in “Personen: 1”.
+- Pick lists with `optionsLimit(1)` said “Showing the first 1” (“Se muestran los primeros 1”, “Die ersten Ergebnisse … (Anzahl: 1)”). With a limit of 1 they now say that only the first result is shown.
+- `php artisan warp:doctor` no longer repeats a table's "rows without a tenant" line once for every database on the same MySQL or PostgreSQL server that has a table with the same name (Laravel 12 and later). It now counts only the database the app uses, so the numbers are right too.
+
 ## [1.9.0] - 2026-12-05
 
 ### Added

@@ -4,6 +4,12 @@ All notable changes to `qalainau/filament-warp-input` are documented here.
 
 ## [Unreleased]
 
+## [1.10.1] - 2026-12-13
+
+### Fixed
+
+- `PhoneColumn::make('phone')->searchable()` found a number only when it was typed the way it is stored (+18707854709), so searching for "(870) 785-4709", "870 785 4709" or "090-1234-5678" found nothing. The search now also looks for the digits you typed (without a leading 0), alongside the text as typed. A column given its own `searchable(query: …)` still uses only that.
+
 ## [1.10.0] - 2026-12-07
 
 ### Added

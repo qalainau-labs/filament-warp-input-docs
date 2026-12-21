@@ -4,6 +4,12 @@ All notable changes to `qalainau/filament-warp-input` are documented here.
 
 ## [Unreleased]
 
+## [1.10.2] - 2026-12-21
+
+### Fixed
+
+- In a panel with `->spa()`, leaving a page right after it opened no longer fills the browser console with errors such as “currency is not defined”. A money field loads its exchange rate when the page opens, and that answer re-draws the form when calculated fields have changed; an answer that arrives after you have left a page is no longer applied to that page.
+
 ## [1.10.1] - 2026-12-13
 
 ### Fixed

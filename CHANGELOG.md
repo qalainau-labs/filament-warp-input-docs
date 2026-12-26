@@ -4,6 +4,29 @@ All notable changes to `qalainau/filament-warp-input` are documented here.
 
 ## [Unreleased]
 
+## [1.11.0] - 2026-12-26
+
+### Security
+
+- A signed-in user could get the address of another file on the same storage disk through a signature or stamp field. The fields now show only images they stored themselves in their `directory()`, images the record has in that field outside of repeaters and builders, and images your app allows.
+- Signatures and stamps in the rows of a repeater or builder follow the same rule in infolists and tables.
+- An SVG signature that would use too much memory when opened is refused.
+
+### Changed
+
+- **If rows of a repeater or builder hold signatures or stamps from another folder, or with names of your own, they are no longer shown until you allow them** with `allowImagePathsUsing()`. A row that is saved without changes keeps its image; when the row changes, saving stops with a message. Images the field stored itself in its current `directory()` work as before. The README shows an example in “Security of signatures and stamps”.
+- An existing image that your page or an action puts into a signature or stamp field, for example on a settings page without a record, needs `allowImagePathsUsing()` unless the field stored it itself. Otherwise saving stops with a message. Before, the value was cleared without a message.
+- If your own code gives the rows of a repeater or builder keys of its own, use letters, digits, spaces, `-`, `_` and `/` in them. With other keys, saving stops with a validation message; nothing is lost. Keys that Filament makes are not affected.
+
+### Fixed
+
+- Signatures and stamps inside a repeater or builder that is saved to one JSON column are no longer lost, or replaced by the signature of the record itself, when the form is opened and saved.
+
+### Added
+
+- `allowImagePathsUsing(fn (string $path, ?Model $record): bool => …)` on `SignaturePad` and `StampInput` accepts an existing image that your own code puts into the field, for example from an action, from another field or from an older folder. The README has a new section, “Security of signatures and stamps”.
+- `allowImagePathsUsing()` on `SignatureEntry`, `StampEntry`, `SignatureColumn` and `StampColumn` shows images with names of your own from the rows of a JSON column.
+
 ## [1.10.2] - 2026-12-21
 
 ### Fixed

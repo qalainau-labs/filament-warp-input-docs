@@ -2173,6 +2173,7 @@ SignaturePad::make('signature')
 | Method | What it does |
 | --- | --- |
 | `storeAs('file' \| 'svg' \| 'data-url')` | How the signature is saved (see below). Default `'file'`. Also takes `CaptureStorage::File` etc. |
+| `allowImagePathsUsing(Closure)` | Accept an existing image that your own code puts into the field. See [Security of signatures and stamps](#security-of-signatures-and-stamps). |
 | `disk(string)` / `directory(string)` / `visibility('public' \| 'private')` | Where files go, like `FileUpload`. Default disk: `filament.default_filesystem_disk`; directory `signatures`; visibility `public` on the `public` disk, otherwise `private`. |
 | `imageFormat('png' \| 'svg')` | The image saved by `'file'` and `'data-url'`. Default `'png'`. |
 | `penColor(string)` | Ink color, `#rrggbb`. Default `#1f2937`. |
@@ -2277,6 +2278,48 @@ Stamp::dataUrl('山田');                                          // for <img s
 When a PDF is made on a server, the server needs a Mincho font (for example `fonts-noto-cjk`) to draw Japanese names.
 
 `StampColumn` and `StampEntry` show the seal in tables and infolists.
+
+## Security of signatures and stamps
+
+The value of a field can be changed in the browser. A signature or stamp field therefore shows and saves an existing image only when one of these is true:
+
+- the field stored the image itself in its current `directory()` (the name is a hash of the image);
+- the field is not inside a repeater or builder, and the record has the image in this very field;
+- your app allows it with `allowImagePathsUsing()`.
+
+**Inside a repeater, a builder or another component with rows, the record is no proof.** A row saved to a JSON column can hold values that no field has checked. Such an image is not shown (the field says *An image is saved here, but it can’t be shown.*). A row that is saved without changes keeps it as it is; when the row changes, saving stops with *We couldn’t confirm where this image came from, so nothing was saved.*
+
+You need `allowImagePathsUsing()` when:
+
+- rows hold images from another folder, or images with names of your own;
+- your page, an action or another field sets the image (`$set('signature', $user->signature_path)`, `$this->form->fill([...])` on a settings page);
+- the field in a modal has another name than the column (`SignaturePad::make('new_signature')` filled from `signature`).
+
+```php
+use Illuminate\Database\Eloquent\Model;
+
+// One image of the signed-in user
+SignaturePad::make('signature')
+    ->allowImagePathsUsing(fn (string $path, ?Model $record): bool => $path === auth()->user()->signature_path)
+
+// Rows of a repeater with images your import stored earlier
+Repeater::make('deliveries')->schema([
+    SignaturePad::make('signature')
+        ->allowImagePathsUsing(fn (string $path, ?Model $record): bool => ImportedSignature::query()
+            ->whereBelongsTo($record)
+            ->where('path', $path)
+            ->exists()),
+])
+```
+
+`$path` is the value of the field: a path on the disk, or with `storeAs('svg')` and `storeAs('data-url')` the SVG text or data URL. Return `true` only for an image that this person may use. Compare it with a value from your database that a form cannot write, not only with the start of the path. Paths that leave their folder (`../`) are refused without asking you, and an SVG is cleaned before it is saved.
+
+**In infolists and tables** the same goes for rows: `SignatureEntry`, `StampEntry`, `SignatureColumn` and `StampColumn` show an image from a row of a JSON column (`RepeatableEntry`, or a name like `deliveries.0.signature`) only when its name is a generated one. They have `allowImagePathsUsing()` too. A column of the record itself is shown as before.
+
+Rules for your forms:
+
+- **Do not give two fields the same name**, for example a `TextInput` and a SignaturePad that take turns with `visible()`. Whatever someone typed into the text field is then the record's own value, and the signature field cannot tell it from a file it saved.
+- **Do not let other fields write into its column.** In a JSON column outside of rows, keep it under a key of its own that no `KeyValue`, text field or JSON editor can write.
 
 ## Barcode and QR scanning
 

@@ -4,6 +4,13 @@ All notable changes to `qalainau/filament-warp-input` are documented here.
 
 ## [Unreleased]
 
+## [1.11.1] - 2026-12-27
+
+### Fixed
+
+- On slower devices, the focus did not move into a list or window that had just opened (record select search, phone country search, text templates, rewrite preview, a full chips field after removing one, form helper dialogs), so what you typed right away was lost. It now does.
+- `warp-input:postal-codes` ran out of memory with PHP's usual 128 MB limit for Japan and other large countries. It now reads the file row by row. If an import fails partway, the previous postal code files are kept.
+
 ## [1.11.0] - 2026-12-26
 
 ### Security

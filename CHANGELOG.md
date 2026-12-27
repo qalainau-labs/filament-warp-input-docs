@@ -4,6 +4,14 @@ All notable changes to `qalainau/filament-warp-input` are documented here.
 
 ## [Unreleased]
 
+## [1.11.2] - 2026-12-27
+
+Run `php artisan filament:assets` after this update.
+
+### Fixed
+
+- Closing a record select right after typing and opening it again left it on “Searching…” with no options. It now runs the search again.
+
 ## [1.11.1] - 2026-12-27
 
 ### Fixed

@@ -4,6 +4,16 @@ All notable changes to `qalainau/filament-warp-input` are documented here.
 
 ## [Unreleased]
 
+## [1.11.3] - 2026-12-28
+
+Run `php artisan filament:assets` after this update.
+
+### Fixed
+
+- When editing a field in place on a View page (`warpEditable()`), what you typed while the value was being saved disappeared when the reply arrived. The field now takes no typing until the save is finished, and is dimmed meanwhile. If the save fails, your value stays in the field.
+- On a storage disk with `'throw' => false` (Laravel's default), a signature or stamp whose image could not be saved was stored in the record as if it had been, so the image was missing. The form now ends in an error and the record is not saved.
+- A phone number with a very long run of spaces in it took many seconds to check. It is now checked at once.
+
 ## [1.11.2] - 2026-12-27
 
 Run `php artisan filament:assets` after this update.

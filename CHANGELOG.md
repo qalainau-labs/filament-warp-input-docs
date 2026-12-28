@@ -4,6 +4,16 @@ All notable changes to `qalainau/filament-warp-input` are documented here.
 
 ## [Unreleased]
 
+## [1.11.4] - 2026-12-28
+
+Run `php artisan filament:assets` after this update.
+
+### Fixed
+
+- Form helpers with both `drafts()` and `conflicts()`: restoring a draft after someone else had saved the record, then saving, silently replaced what they had saved, including repeater rows they had added. A draft now remembers the version of the record it was typed into, so the save stops and lets the user choose. Drafts kept by an earlier version don't have it, so saving after restoring one always asks.
+- A record select kept showing its last list when it was opened again, so columns such as a price or the free stock could be out of date. It now asks the server each time it is opened.
+- `smartPaste()` cut a text of more than 10,000 characters without saying so, so the lines at the end were missing. The text now stays whole, and the user is told how much too long it is.
+
 ## [1.11.3] - 2026-12-28
 
 Run `php artisan filament:assets` after this update.

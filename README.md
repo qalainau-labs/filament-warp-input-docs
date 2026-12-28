@@ -2588,7 +2588,7 @@ While the user types, the form's values are saved in the browser's `localStorage
 
 > You have changes you didn't save from 11:42. **Restore** · **Discard**
 
-*Restore* puts the values back into the form — including repeater rows that were added or removed — and the user saves as usual. Once the form is saved, the draft is deleted.
+*Restore* puts the values back into the form — including repeater rows that were added or removed — and the user saves as usual. Once the form is saved, the draft is deleted. With [`conflicts()`](#someone-else-saved-first-conflicts), a draft remembers the version of the record it was typed into: if someone else saved in the meantime, saving the restored draft stops and asks, as if the form had stayed open.
 
 - **One draft per user and per record.** The key is made of the user, the tenant, the page, the record (or "new") and, for a modal, the action. Another user on the same computer, or the same user on another record, never sees it.
 - **Not kept:** password fields, fields with an `autocomplete` of `cc-…` (card numbers), names that look secret (`password`, `token`, `secret`, `cvc`, `card_number`…), and the fields in `exceptDrafts()`. When restoring, these keep the value they have now.
@@ -2728,7 +2728,7 @@ The usual Filament utilities (`$get`, `$set`, `$livewire`, `$component`) are ava
 
 **Privacy.** When the user presses *Fill in the fields*, the pasted text, the labels and placeholders of the fields (and the labels of up to 100 options of each choice field), today's date, the panel's country and currency are sent to Anthropic (with the key) or to your gateway (with `warp.ai`) — never on their own. The values already in the form are not sent. The dialog says so under the text box. Leave the feature off, or use `using` with a service you run, for data that must not leave your servers.
 
-**Limits.** Up to 10,000 characters per paste, and 20 tries a minute per user (through a `warp.ai` gateway, the gateway's quota decides instead). If the key is missing or Claude does not answer, the user sees a short message and fills in the fields by hand.
+**Limits.** Up to 10,000 characters per paste (a longer text is refused with a message, not cut), and 20 tries a minute per user (through a `warp.ai` gateway, the gateway's quota decides instead). If the key is missing or Claude does not answer, the user sees a short message and fills in the fields by hand.
 
 ```php
 use Qalainau\FilamentWarpInput\Ai\FillsForms;

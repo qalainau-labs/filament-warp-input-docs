@@ -4,6 +4,12 @@ All notable changes to `qalainau/filament-warp-input` are documented here.
 
 ## [Unreleased]
 
+## [1.11.5] - 2026-12-29
+
+### Fixed
+
+- In apps with a separate database per tenant and one shared cache, the message that someone else saved the record first (`conflicts()` and `warpEditable()`) could show the name of a person from another tenant. Only the name could be wrong: the save was stopped correctly, and no record values were mixed. The name is now remembered per database and tenant. If the record was saved from another tenant or outside a tenant, or before this update, the message no longer gives a name.
+
 ## [1.11.4] - 2026-12-28
 
 Run `php artisan filament:assets` after this update.

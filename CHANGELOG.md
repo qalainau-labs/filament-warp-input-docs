@@ -4,6 +4,12 @@ All notable changes to `qalainau/filament-warp-input` are documented here.
 
 ## [Unreleased]
 
+## [1.11.6] - 2026-12-30
+
+### Fixed
+
+- With Warp Clipboard installed, a hidden number that was shown and then copied (a `masked()` field, or the dialog of `MaskedColumn` and `MaskedEntry`) was kept in the clipboard history. It is now left out, and the clipboard picker no longer opens in `masked()` fields. Fields without `masked()` work as before.
+
 ## [1.11.5] - 2026-12-29
 
 ### Fixed

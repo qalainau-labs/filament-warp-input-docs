@@ -2054,6 +2054,7 @@ IdInput::make('my_number')
 - The full number is not sent to the browser until it is shown. The field holds the visible digits plus the number encrypted with your app key; touching the field asks the server, which checks `revealableWhen()`, calls `onReveal()` and returns the number.
 - People who may not see the number can type a new one to replace it.
 - Saving without touching the field keeps the stored number.
+- With Warp Clipboard installed, numbers copied from a masked field, or from the dialog of `MaskedColumn` and `MaskedEntry`, are not kept in the clipboard history.
 
 ### Numbers in order
 

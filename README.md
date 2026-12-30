@@ -2950,7 +2950,7 @@ The interface is in English, Japanese, German, French, Spanish, Italian, Brazili
 
 ### Tested on
 
-Before each release, the full test suite runs on PHP 8.3, 8.4 and 8.5 × Laravel 12 and 13 × SQLite, MySQL, MariaDB and PostgreSQL, with each database at its newest and its oldest supported version. A version is released only when every combination passes.
+Before each release, the test suite runs on the combinations of PHP (8.3, 8.4, 8.5), Laravel (12, 13) and database (SQLite, MySQL, MariaDB, PostgreSQL) that the changes since the previous release can affect: every combination when database code or `composer.json` changed (except shared code that already passed every combination in another Warp plugin), and fewer otherwise. Each release record lists what ran; a version is released only when everything that ran passed.
 [See the results for each release](https://github.com/qalainau-labs/filament-warp-input-docs/tree/main/test-runs).
 
 Every main field is also tried in a real browser inside a repeater (adding, moving and deleting rows), a builder, an action modal, a modal opened from a modal, a wizard, tabs, a relation manager, the same field twice on one page, and a panel in SPA mode (back and forward), on create and edit pages, in light and dark mode.
